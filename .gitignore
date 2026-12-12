@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.local-admin.txt
+.env
+.DS_Store
+frontend/node_modules/
+frontend/dist/
+backend/staticfiles/

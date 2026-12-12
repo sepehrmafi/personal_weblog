@@ -1,0 +1,27 @@
+:root {
+  --primary: #267044;
+  --secondary: #143823;
+  --accent: #b8f9cc;
+  --header-bg: #102c1b;
+  --header-link-color: #e7faec;
+  --breadcrumbs-bg: #205233;
+  --link-fg: #236640;
+  --link-hover-color: #15482b;
+  --default-button-bg: #236a3e;
+  --default-button-hover-bg: #174a2c;
+  --button-hover-bg: #174a2c;
+}
+
+html[data-theme="dark"] {
+  --link-fg: #99e5ae;
+  --link-hover-color: #c1f6ce;
+  --primary: #287344;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --link-fg: #99e5ae;
+    --link-hover-color: #c1f6ce;
+    --primary: #287344;
+  }
+}
