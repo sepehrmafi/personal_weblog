@@ -39,10 +39,13 @@ function Brand({ name }) {
 }
 
 function Layout({ profile, children }) {
+  const { pathname, search } = useLocation()
+  const base = import.meta.env.MODE === 'pages' ? new URL(document.baseURI).pathname : '/'
+  const skipHref = `${base.replace(/\/$/, '')}${pathname}${search}#main`
   const name = profile?.name || defaultName
   return (
     <>
-      <a className="skip-link" href="#main">پرش به محتوا</a>
+      <a className="skip-link" href={skipHref}>پرش به محتوا</a>
       <header className="site-header">
         <div className="wrap header-inner">
           <Brand name={name} />

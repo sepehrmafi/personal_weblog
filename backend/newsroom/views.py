@@ -65,17 +65,12 @@ def nonempty_lines(value):
     return list(dict.fromkeys(line for line in map(str.strip, value.splitlines()) if line))
 
 
-@require_safe
-def profile(request):
-    record = Profile.objects.filter(pk=1).first()
-    if record is None:
-        return JsonResponse({"detail": "رزومه هنوز تنظیم نشده است."}, status=404)
-
+def profile_data(record):
     grouped_entries = {key: [] for key in ResumeEntry.Kind.values}
     for entry in record.entries.values("id", "kind", "title", "organization", "period", "description", "url"):
         grouped_entries[entry.pop("kind")].append(entry)
 
-    return JsonResponse({
+    return {
         "name": record.name,
         "role": record.role,
         "intro": record.intro,
@@ -87,7 +82,15 @@ def profile(request):
         "github_url": record.github_url,
         "linkedin_url": record.linkedin_url,
         **grouped_entries,
-    })
+    }
+
+
+@require_safe
+def profile(request):
+    record = Profile.objects.filter(pk=1).first()
+    if record is None:
+        return JsonResponse({"detail": "رزومه هنوز تنظیم نشده است."}, status=404)
+    return JsonResponse(profile_data(record))
 
 
 @require_safe
