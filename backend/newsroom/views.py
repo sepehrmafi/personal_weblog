@@ -61,6 +61,10 @@ def categories(request):
     return JsonResponse([category_data(category) for category in visible], safe=False)
 
 
+def nonempty_lines(value):
+    return list(dict.fromkeys(line for line in map(str.strip, value.splitlines()) if line))
+
+
 @require_safe
 def profile(request):
     record = Profile.objects.filter(pk=1).first()
@@ -76,7 +80,9 @@ def profile(request):
         "role": record.role,
         "intro": record.intro,
         "bio": record.bio,
-        "skills": list(dict.fromkeys(skill.strip() for skill in record.skills.splitlines() if skill.strip())),
+        "location": record.location,
+        "skills": nonempty_lines(record.skills),
+        "languages": nonempty_lines(record.languages),
         "email": record.email,
         "github_url": record.github_url,
         "linkedin_url": record.linkedin_url,

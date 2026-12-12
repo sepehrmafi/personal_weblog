@@ -118,6 +118,9 @@ svg { flex-shrink: 0; vertical-align: middle; }
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 29px; }
 .hero-actions .button-primary svg:last-child { margin-inline-start: 9px; }
+.hero-skills { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 16px 0 0; }
+.hero-skills li { padding: 4px 8px; border: 1px solid #32523b; border-radius: 6px; background: #13221a; color: #b8debf; font: 550 11px/1.45 var(--mono); }
+
 .scroll-link {
   position: absolute;
   bottom: 24px;
@@ -249,6 +252,13 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .post-link:hover .post-arrow { color: var(--green-dark); background: var(--green); }
 .status { padding: 21px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 
+.featured-projects { padding-block: 45px 57px; border-top: 1px solid var(--line); background: var(--bg); }
+.projects-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.project-card { padding: 19px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.project-card > svg { color: var(--green); }
+.project-card h3 { margin-top: 9px; font-size: 20px; font-weight: 780; overflow-wrap: anywhere; }
+.project-card p { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.8; white-space: pre-line; }
+
 .site-footer { background: #0a110d; border-top: 1px solid var(--line); }
 .footer-inner { display: flex; min-height: 84px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 13px; color: var(--muted); }
 .footer-inner .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
@@ -316,13 +326,17 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .resume-profile .portrait-stage { max-width: 275px; height: 270px; }
 .socials { display: flex; flex-wrap: wrap; gap: 8px 17px; margin-top: 18px; }
 .socials a { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--green); }
+.print-email { display: none; }
 .socials a:hover { text-decoration: underline; }
+.profile-location { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }
+.profile-location svg { color: var(--green); }
 .resume-section { margin-top: 31px; }
 .resume-section h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 23px; font-weight: 820; }
 .resume-section h2 svg { color: var(--green); }
 .skills { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .skills li { padding: 5px 12px; border: 1px solid #34553d; background: var(--panel); border-radius: 6px; color: #dbf4df; font-size: 14px; }
 .timeline { display: grid; gap: 10px; }
+.timeline-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .timeline article { padding: 13px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .timeline-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
 .timeline-head h3 { font-size: 17px; }
@@ -363,7 +377,8 @@ svg { flex-shrink: 0; vertical-align: middle; }
   .latest { padding-block: 34px 46px; }
   .section-head { margin-bottom: 16px; gap: 9px; }
   .section-head .button { font-size: 12px; padding-inline: 8px; gap: 5px; min-height: 39px; }
-  .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .posts-grid, .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .featured-projects { padding-block: 30px 37px; }
   .inner-page { padding-block: 39px 50px; }
   .resume-profile { padding-inline: 18px; min-height: 0; }
   .resume-profile .portrait-stage { height: clamp(146px, 34vw, 240px); margin: 0; align-self: end; }
@@ -379,7 +394,7 @@ svg { flex-shrink: 0; vertical-align: middle; }
   .hero-actions .button { padding-inline: 12px; }
   .hero-actions .button-primary svg:last-child { margin-inline-start: 1px; }
   .section-head h2 { font-size: clamp(21px, 6.15vw, 30px); }
-  .posts-grid { grid-template-columns: 1fr; }
+  .posts-grid, .projects-grid, .timeline-projects { grid-template-columns: 1fr; }
   .post-content { padding: 16px; }
   .search { width: 100%; }
   .resume-heading { flex-wrap: wrap; }
@@ -394,14 +409,40 @@ svg { flex-shrink: 0; vertical-align: middle; }
 
 @media print {
   :root { color-scheme: light; color: #131913; background: white; }
-  .site-header, .site-footer, .skip-link, .resume-heading { display: none; }
+  #root { min-height: 0; display: block; }
+  .site-header, .site-footer, .skip-link, .resume-heading, .screen-email { display: none; }
+  .print-email { display: inline; }
   .resume-page { width: 100%; max-width: none; padding: 0; }
-  .resume-profile { background: white; min-height: 0; border: 0; border-radius: 0; border-bottom: 1px solid #aaa; padding: 0; }
-  .resume-profile .portrait-stage { max-width: 122px; height: 144px; }
+  .resume-profile {
+    grid-template-columns: 1fr 126px;
+    align-items: center;
+    column-gap: 22px;
+    background: white;
+    min-height: 0;
+    border: 0;
+    border-bottom: 1px solid #aaa;
+    border-radius: 0;
+    padding: 0 0 12px;
+    break-inside: avoid;
+  }
+  .resume-profile > div:first-child { padding: 0; }
+  .resume-profile .portrait-stage { max-width: 122px; height: 144px; margin: 0; align-self: center; }
   .portrait-grid, .orbit, .orbit-dot, .portrait-star { display: none; }
-  .resume-profile h2 { font-size: 30pt; }
-  .resume-role, .bio, .socials a, .resume-section h2 svg, .timeline-head span, .timeline p, .timeline p.organization { color: #313b32; }
+  .resume-profile h2 { font-size: 27pt; }
+  .resume-role, .bio, .socials a, .profile-location, .profile-location svg,
+  .resume-section h2 svg, .timeline-head span, .timeline p, .timeline p.organization { color: #313b32; }
+  .bio { font-size: 11pt; line-height: 1.55; }
+  .socials { margin-top: 11px; }
+  .socials a, .profile-location { font-size: 10pt; }
+  .resume-section { margin-top: 17px; }
+  .resume-section h2 { font-size: 16pt; margin-bottom: 7px; }
+  .skills { gap: 5px; }
+  .skills li { padding: 3px 8px; font-size: 10pt; }
+  .timeline { gap: 7px; }
+  .timeline-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); break-inside: avoid; }
+  .timeline article { padding: 8px 12px; break-inside: avoid; }
+  .timeline-head h3 { font-size: 11.5pt; }
+  .timeline p { margin-top: 3px; font-size: 10.5pt; line-height: 1.55; }
   .skills li, .timeline article { background: white; color: #202820; border-color: #d1d5d2; }
   .resume-section h2, .timeline-head { break-after: avoid; }
-  .timeline article { break-inside: avoid; }
 }

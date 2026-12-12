@@ -36,7 +36,7 @@ class ResumeEntryInline(admin.StackedInline):
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
     fieldsets = (
-        ("معرفی", {"fields": ("name", "role", "intro", "bio", "skills")}),
+        ("معرفی", {"fields": ("name", "role", "location", "intro", "bio", "skills", "languages")}),
         ("راه‌های ارتباطی عمومی", {"fields": ("email", "github_url", "linkedin_url")}),
     )
     inlines = [ResumeEntryInline]

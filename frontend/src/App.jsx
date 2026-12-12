@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpLeft, Atom, BookOpen, BriefcaseBusiness,
-  CalendarDays, CodeXml, Download, GitBranch, GraduationCap, Layers3, Link2,
-  Mail, Search, Sparkle, Terminal, Timer,
+  CalendarDays, CodeXml, Download, GitBranch, GraduationCap, Languages, Layers3, Link2,
+  Mail, MapPin, Search, Sparkle, Terminal, Timer,
 } from 'lucide-react'
 import {
   Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams,
@@ -140,6 +140,8 @@ function PostList({ posts, loading, error, empty = 'هنوز نوشته‌ای �
 function Home({ profile }) {
   const { data, loading, error } = useApi('/api/posts/?limit=3')
   const name = profile?.name || defaultName
+  const featuredSkills = profile?.skills.slice(0, 5) || []
+  const featuredProjects = profile?.projects.slice(0, 3) || []
   usePageTitle(`${name} | وبلاگ و رزومه`)
   return (
     <>
@@ -155,6 +157,11 @@ function Home({ profile }) {
               <Link className="button button-primary" to="/blog/"><BookOpen size={18} /> خواندن وبلاگ <ArrowLeft size={18} /></Link>
               <Link className="button button-outline" to="/resume/">دربارهٔ من <ArrowUpLeft size={17} /></Link>
             </div>
+            {!!featuredSkills.length && (
+              <ul className="hero-skills" aria-label="فناوری‌های اصلی">
+                {featuredSkills.map(skill => <li key={skill} dir="auto">{skill}</li>)}
+              </ul>
+            )}
             <a className="scroll-link" href="#latest"><ArrowDown size={16} /> تازه‌ترین نوشته‌ها</a>
           </div>
           <Portrait name={name} />
@@ -173,6 +180,26 @@ function Home({ profile }) {
           <PostList posts={data?.posts} loading={loading} error={error} />
         </div>
       </section>
+
+      {!!featuredProjects.length && (
+        <section className="featured-projects">
+          <div className="wrap">
+            <div className="section-head">
+              <h2>پروژه‌های منتخب<span>.</span></h2>
+              <Link className="button button-outline" to="/resume/">مشاهدهٔ رزومه <ArrowLeft size={17} /></Link>
+            </div>
+            <div className="projects-grid">
+              {featuredProjects.map(project => (
+                <article className="project-card" key={project.id}>
+                  <Layers3 size={21} aria-hidden="true" />
+                  <h3><bdi>{project.title}</bdi></h3>
+                  {project.description && <p>{project.description}</p>}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   )
 }
@@ -198,7 +225,7 @@ function Archive({ name }) {
       <div className="page-head">
         <p className="section-label"><BookOpen size={16} /> یادداشت‌های فنی</p>
         <h1>وبلاگ<span>.</span></h1>
-        <p>دربارهٔ توسعهٔ وب، طراحی سیستم و چیزهایی که در مسیر ساختن یاد می‌گیرم.</p>
+        <p>یادداشت‌هایی دربارهٔ توسعهٔ بک‌اند، طراحی API، پایگاه داده و اجرای سرویس‌ها.</p>
       </div>
       <div className="archive-tools">
         <div className="filter-list" aria-label="دسته‌بندی‌ها">
@@ -255,7 +282,7 @@ function Article({ name }) {
 
 const resumeGroups = [
   { key: 'experience', title: 'سوابق کاری', icon: BriefcaseBusiness },
-  { key: 'projects', title: 'پروژه‌ها', icon: Layers3 },
+  { key: 'projects', title: 'مشارکت در پروژه‌ها', icon: Layers3 },
   { key: 'education', title: 'تحصیلات', icon: GraduationCap },
 ]
 
@@ -282,9 +309,10 @@ function Resume({ profile, error, loading }) {
               <h2>{name}</h2>
               <p className="resume-role">{profile.role}</p>
               <p className="bio">{profile.bio || profile.intro}</p>
-              {(profile.email || profile.github_url || profile.linkedin_url) && (
+              {(profile.location || profile.email || profile.github_url || profile.linkedin_url) && (
                 <div className="socials">
-                  {profile.email && <a href={`mailto:${profile.email}`}><Mail size={18} /> ایمیل</a>}
+                  {profile.location && <span className="profile-location"><MapPin size={18} /> {profile.location}</span>}
+                  {profile.email && <a href={`mailto:${profile.email}`}><Mail size={18} /> <span className="screen-email">ایمیل</span><bdi className="print-email">{profile.email}</bdi></a>}
                   {profile.github_url && <a href={profile.github_url}><GitBranch size={18} /> گیت‌هاب</a>}
                   {profile.linkedin_url && <a href={profile.linkedin_url}><Link2 size={18} /> لینکدین</a>}
                 </div>
@@ -294,27 +322,33 @@ function Resume({ profile, error, loading }) {
           </div>
           {!!profile.skills.length && (
             <div className="resume-section">
-              <h2><CodeXml size={22} /> مهارت‌ها</h2>
+              <h2><CodeXml size={22} /> مهارت‌های فنی</h2>
               <ul className="skills">{profile.skills.map(skill => <li key={skill} dir="auto">{skill}</li>)}</ul>
             </div>
           )}
           {resumeGroups.map(({ key, title, icon: Icon }) => !!profile[key].length && (
             <div className="resume-section" key={key}>
               <h2><Icon size={22} /> {title}</h2>
-              <div className="timeline">
+              <div className={key === 'projects' ? 'timeline timeline-projects' : 'timeline'}>
                 {profile[key].map(entry => (
                   <article key={entry.id}>
                     <div className="timeline-head">
-                      <h3>{entry.url ? <a href={entry.url}>{entry.title} <ArrowUpLeft size={16} /></a> : entry.title}</h3>
+                      <h3>{entry.url ? <a href={entry.url}><bdi>{entry.title}</bdi> <ArrowUpLeft size={16} /></a> : <bdi>{entry.title}</bdi>}</h3>
                       {entry.period && <span>{entry.period}</span>}
                     </div>
-                    {entry.organization && <p className="organization">{entry.organization}</p>}
+                    {entry.organization && <p className="organization"><bdi>{entry.organization}</bdi></p>}
                     {!!entry.description && <p>{entry.description}</p>}
                   </article>
                 ))}
               </div>
             </div>
           ))}
+          {!!profile.languages?.length && (
+            <div className="resume-section">
+              <h2><Languages size={22} /> زبان‌ها</h2>
+              <ul className="skills">{profile.languages.map(language => <li key={language} dir="auto">{language}</li>)}</ul>
+            </div>
+          )}
         </>
       )}
     </section>
