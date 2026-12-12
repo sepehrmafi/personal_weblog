@@ -1,0 +1,88 @@
+{% extends "admin/base_site.html" %}
+{% block bodyclass %}{{ block.super }} newsroom-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<div class="dashboard">
+  <section class="dashboard-hero" aria-labelledby="dashboard-title">
+    <div class="dashboard-hero-copy">
+      <h1 id="dashboard-title">پیشخوان <span>وبلاگ</span></h1>
+      {% if can_view_posts or can_add_post %}<p>نوشته‌ها و وضعیت انتشارشان را از اینجا مدیریت کن.</p>{% endif %}
+      {% if can_add_post %}
+        <a class="admin-button button-primary" href="{% url 'admin:newsroom_post_add' %}">
+          {% include "newsroom/admin/icon.html" with name="plus" %} نوشتهٔ جدید
+        </a>
+      {% endif %}
+    </div>
+    {% include "newsroom/admin/terminal.html" %}
+  </section>
+
+  {% if can_view_posts %}
+    <section class="stat-grid" aria-label="وضعیت نوشته‌ها">
+      {% for tile in tiles %}
+        <a class="stat-card tone-{{ tile.tone }}" href="{{ tile.url }}">
+          <span class="stat-icon">{% include "newsroom/admin/icon.html" with name=tile.icon %}</span>
+          <span class="stat-label">{{ tile.label }}</span>
+          <strong data-persian-number>{{ tile.count }}</strong>
+          <span class="stat-arrow">{% include "newsroom/admin/icon.html" with name="arrow-external" %}</span>
+        </a>
+      {% endfor %}
+    </section>
+
+    <div class="dashboard-columns">
+      <section class="dashboard-panel" aria-labelledby="recent-heading">
+        <header class="dashboard-panel-heading">
+          <div>
+            <h2 id="recent-heading">آخرین نوشته‌ها</h2>
+            <p>بر اساس زمان آخرین ویرایش</p>
+          </div>
+          <a class="admin-button button-quiet" href="{% url 'admin:newsroom_post_changelist' %}">همهٔ نوشته‌ها {% include "newsroom/admin/icon.html" with name="arrow-left" %}</a>
+        </header>
+        {% if recent_posts %}
+          <div class="recent-scroll">
+            <table class="recent-table">
+              <thead><tr><th scope="col">عنوان نوشته</th><th scope="col">وضعیت</th><th scope="col">آخرین ویرایش</th></tr></thead>
+              <tbody>
+              {% for post in recent_posts %}
+                <tr>
+                  <th scope="row">
+                    <a href="{% url 'admin:newsroom_post_change' post.pk %}">
+                      <span class="recent-icon">{% include "newsroom/admin/icon.html" with name="files" %}</span>
+                      <span><bdi>{{ post.title }}</bdi><small>{{ post.category.name }}</small></span>
+                    </a>
+                  </th>
+                  <td><span class="publication-badge {{ post.publication_state }}">{{ post.publication_label }}</span></td>
+                  <td><time datetime="{{ post.updated_at|date:'c' }}" data-persian-date>{{ post.updated_at|date:"Y/m/d" }}</time></td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="panel-empty">{% include "newsroom/admin/icon.html" with name="files" %}<p>هنوز نوشته‌ای ثبت نشده است.</p></div>
+        {% endif %}
+      </section>
+
+      <section class="dashboard-panel schedule-panel" aria-labelledby="schedule-heading">
+        <header class="dashboard-panel-heading">
+          <span class="schedule-icon">{% include "newsroom/admin/icon.html" with name="calendar" %}</span>
+          <h2 id="schedule-heading">برنامهٔ انتشار</h2>
+        </header>
+        {% if scheduled_posts %}
+          <ul class="schedule-list">
+            {% for post in scheduled_posts %}
+              <li>
+                <a href="{% url 'admin:newsroom_post_change' post.pk %}"><bdi>{{ post.title }}</bdi></a>
+                <time datetime="{{ post.published_at|date:'c' }}" data-persian-date="time">{{ post.published_at|date:"Y/m/d، H:i" }}</time>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="schedule-empty">هنوز نوشته‌ای زمان‌بندی نشده است.</p>
+        {% endif %}
+        <a class="schedule-link" href="{% url 'admin:newsroom_post_changelist' %}?publication=scheduled">نوشته‌های زمان‌بندی‌شده {% include "newsroom/admin/icon.html" with name="arrow-left" %}</a>
+      </section>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

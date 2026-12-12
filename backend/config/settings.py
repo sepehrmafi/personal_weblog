@@ -20,7 +20,7 @@ SESSION_COOKIE_SECURE = not DEBUG
 
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",
-    "django.contrib.admin",
+    "newsroom.apps.NewsroomAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -45,6 +45,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 TEMPLATES = [{
     "BACKEND": "django.template.backends.django.DjangoTemplates",
+    "DIRS": [BASE_DIR / "newsroom" / "templates"],
     "APP_DIRS": True,
     "OPTIONS": {
         "context_processors": [
@@ -80,7 +81,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_DIRS = [("site", FRONTEND_DIST)] if FRONTEND_DIST.is_dir() else []
+FRONTEND_FONTS = BASE_DIR.parent / "frontend" / "node_modules" / "@fontsource-variable" / "vazirmatn" / "files"
+STATICFILES_DIRS = [
+    (prefix, directory)
+    for prefix, directory in (("site", FRONTEND_DIST), ("newsroom/fonts", FRONTEND_FONTS))
+    if directory.is_dir()
+]
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},

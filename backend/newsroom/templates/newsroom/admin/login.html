@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+{% block bodyclass %}{{ block.super }} newsroom-login{% endblock %}
+{% block header %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <section class="login-form-panel" aria-labelledby="login-title">
+    {% include "newsroom/admin/brand.html" %}
+    <h1 id="login-title">ورود به پنل</h1>
+    {% if user.is_authenticated %}
+      <p class="errornote" role="alert">حساب <bdi>{{ user.get_username }}</bdi> به این پنل دسترسی ندارد.</p>
+    {% endif %}
+    <form action="{{ app_path }}" method="post" id="login-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="login-field">
+        {{ form.username.label_tag }}
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+      <div class="login-field">
+        {{ form.password.label_tag }}
+        {{ form.password }}
+        {{ form.password.errors }}
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="admin-button button-primary" type="submit">ورود {% include "newsroom/admin/icon.html" with name="arrow-left" %}</button>
+    </form>
+    {% if site_url %}
+      <a class="login-site-link" href="{{ site_url }}">{% include "newsroom/admin/icon.html" with name="arrow-external" %} بازگشت به سایت</a>
+    {% endif %}
+  </section>
+  <div class="login-art-panel">
+    {% include "newsroom/admin/terminal.html" %}
+  </div>
+</div>
+{% endblock %}

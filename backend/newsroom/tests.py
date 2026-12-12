@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.utils import timezone
 
@@ -50,3 +52,38 @@ class PublicContentTests(TestCase):
         self.assertTrue(self.client.get("/api/profile/").json()["projects"])
         response = self.client.get("/admin/newsroom/post/")
         self.assertRedirects(response, "/admin/login/?next=/admin/newsroom/post/")
+
+
+class AdminDashboardTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = get_user_model().objects.create_user(username="editor", is_staff=True)
+        cls.scheduled = Post.objects.create(
+            category=Category.objects.create(name="داشبورد", slug="dashboard-tests"),
+            title="نوشتهٔ زمان‌بندی‌شدهٔ آزمایشی",
+            slug="dashboard-scheduled",
+            excerpt="خلاصه",
+            body="متن",
+            status=Post.Status.PUBLISHED,
+            published_at=timezone.now() + timedelta(days=2),
+        )
+
+    def test_dashboard_keeps_post_details_private_from_staff_without_post_permission(self):
+        self.client.force_login(self.staff)
+        response = self.client.get("/admin/")
+        self.assertContains(response, "پیشخوان")
+        self.assertNotContains(response, self.scheduled.title)
+        self.assertNotContains(response, "?publication=scheduled")
+        self.assertEqual(self.client.get("/admin/newsroom/post/").status_code, 403)
+
+    def test_view_permission_exposes_schedule_and_matching_filter(self):
+        self.staff.user_permissions.add(Permission.objects.get(
+            content_type__app_label="newsroom", codename="view_post",
+        ))
+        self.client.force_login(self.staff)
+        dashboard = self.client.get("/admin/")
+        self.assertContains(dashboard, self.scheduled.title)
+        self.assertNotContains(dashboard, "/admin/newsroom/post/add/")
+        self.assertEqual(list(dashboard.context["scheduled_posts"]), [self.scheduled])
+        scheduled_list = self.client.get("/admin/newsroom/post/", {"publication": "scheduled"})
+        self.assertEqual(list(scheduled_list.context["cl"].result_list), [self.scheduled])

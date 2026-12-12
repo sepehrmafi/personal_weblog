@@ -1,0 +1,37 @@
+{% extends "admin/change_list.html" %}
+{% load admin_urls %}
+{% block content_title %}
+<header class="editor-page-heading">
+  <div><h1>نوشته‌ها</h1><p>جست‌وجو، ویرایش و مدیریت انتشار</p></div>
+  {% if has_add_permission %}
+    <a class="admin-button button-primary" href="{% url opts|admin_urlname:'add' %}{% if is_popup %}?_popup=1{% endif %}">
+      {% include "newsroom/admin/icon.html" with name="plus" %} نوشتهٔ جدید
+    </a>
+  {% endif %}
+</header>
+{% endblock %}
+{% block object-tools %}{% endblock %}
+{% block search %}
+<div id="toolbar">
+  <form id="changelist-search" method="get" role="search">
+    <div class="post-search">
+      <label for="searchbar" aria-label="جست‌وجوی نوشته">{% include "newsroom/admin/icon.html" with name="search" %}</label>
+      <input id="searchbar" type="search" name="q" value="{{ cl.query }}" placeholder="جست‌وجو در نوشته‌ها…" aria-label="جست‌وجو در نوشته‌ها">
+      <button class="admin-button button-quiet" type="submit">جست‌وجو</button>
+      {% for key, value in cl.params.items %}
+        {% if key != "q" %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+      {% endfor %}
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block result_list %}
+{% if cl.result_count %}
+  {{ block.super }}
+{% else %}
+  <div class="panel-empty">
+    {% include "newsroom/admin/icon.html" with name="files" %}
+    <p>{% if cl.query or cl.has_active_filters %}نوشته‌ای با این جست‌وجو یا فیلتر پیدا نشد.{% else %}هنوز نوشته‌ای ثبت نشده است.{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}

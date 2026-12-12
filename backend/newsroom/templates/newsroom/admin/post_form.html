@@ -1,0 +1,35 @@
+{% extends "admin/change_form.html" %}
+{% load admin_urls %}
+{% block content_title %}
+<header class="editor-page-heading">
+  <div>
+    <h1>{% if add %}نوشتهٔ جدید{% else %}<bdi>{{ original.title }}</bdi>{% endif %}</h1>
+    {% if add %}<p>متن نوشته و تنظیمات انتشار را وارد کن.</p>{% endif %}
+  </div>
+  {% if has_absolute_url and not is_popup %}
+    <a class="admin-button button-quiet" href="{{ absolute_url }}">{% include "newsroom/admin/icon.html" with name="arrow-external" %} مشاهدهٔ نوشته</a>
+  {% endif %}
+</header>
+{% endblock %}
+{% block object-tools-items %}
+{% url opts|admin_urlname:'history' original.pk|admin_urlquote as history_url %}
+<li><a href="{% add_preserved_filters history_url %}" class="historylink">تاریخچهٔ ویرایش</a></li>
+{% endblock %}
+{% block field_sets %}
+<div class="post-editor-fields">
+  {{ block.super }}
+</div>
+{% endblock %}
+{% block after_field_sets %}
+{% if add or has_change_permission %}
+<template id="markdown-tools">
+  <div class="markdown-tools" role="group" aria-label="ابزارهای قالب‌بندی Markdown">
+    <button type="button" data-before="## " data-sample="عنوان">تیتر</button>
+    <button type="button" data-before="**" data-after="**" data-sample="متن"><strong>ضخیم</strong></button>
+    <button type="button" data-before="- " data-sample="مورد">فهرست</button>
+    <button type="button" data-before="&lbrack;" data-after="](https://)" data-sample="متن پیوند">پیوند</button>
+    <button type="button" data-before="&#96;" data-after="&#96;" data-sample="code">کد</button>
+  </div>
+</template>
+{% endif %}
+{% endblock %}

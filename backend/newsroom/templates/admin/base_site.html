@@ -1,7 +1,70 @@
 {% extends "admin/base.html" %}
 {% load static %}
 {% block title %}{{ title }} | {{ site_title }}{% endblock %}
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'newsroom/admin.css' %}">{% endblock %}
-{% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header }}</a></div>
+{% block dark-mode-vars %}{% endblock %}
+{% block bodyclass %}{{ block.super }} newsroom-admin{% if has_permission %} has-workspace{% endif %}{% endblock %}
+{% block responsive %}
+{{ block.super }}
+<meta name="theme-color" content="#0b120e">
+<link rel="stylesheet" href="{% static 'newsroom/admin.css' %}">
+<script src="{% static 'newsroom/admin.js' %}" defer></script>
+{% endblock %}
+
+{% block header %}
+{% if has_permission %}
+<aside class="workspace-sidebar" aria-label="منوی مدیریت">
+  {% include "newsroom/admin/brand.html" %}
+  <nav class="workspace-nav" aria-label="بخش‌های مدیریت">
+    <a class="workspace-nav-link" href="{% url 'admin:index' %}"{% if request.resolver_match.url_name == 'index' %} aria-current="page"{% endif %}>
+      {% include "newsroom/admin/icon.html" with name="dashboard" %}<span>داشبورد</span>
+    </a>
+    {% for app in available_apps %}
+      {% if app.models %}
+        <p class="workspace-nav-label">{% if app.app_label == 'auth' %}دسترسی‌ها{% else %}{{ app.name }}{% endif %}</p>
+        {% for model in app.models %}
+          {% firstof model.admin_url model.add_url as model_url %}
+          {% if model_url %}
+            <a class="workspace-nav-link" href="{{ model_url }}"{% if model.active %} aria-current="page"{% endif %}>
+              {% include "newsroom/admin/icon.html" with name=model.icon %}<span>{{ model.name }}</span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  </nav>
+  <details class="workspace-account" name="admin-account">
+    <summary>
+      <span class="account-avatar" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>
+      <span class="account-name"><bdi>{% firstof user.get_short_name user.get_username %}</bdi><small>حساب کاربری</small></span>
+      {% include "newsroom/admin/icon.html" with name="chevron" %}
+    </summary>
+    <div class="account-actions">
+      {% if user.has_usable_password %}
+        <a href="{% url 'admin:password_change' %}">{% include "newsroom/admin/icon.html" with name="key" %} تغییر رمز عبور</a>
+      {% endif %}
+      <form action="{% url 'admin:logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit">{% include "newsroom/admin/icon.html" with name="logout" %} خروج</button>
+      </form>
+    </div>
+  </details>
+</aside>
+<header id="header" class="workspace-topbar">
+  {% now "c" as today_iso %}
+  <div class="workspace-today">
+    {% include "newsroom/admin/icon.html" with name="calendar" %}
+    <time datetime="{{ today_iso }}" data-persian-date="full">{% now "j F Y" %}</time>
+  </div>
+  {% if site_url %}
+    <a class="admin-button button-quiet" href="{{ site_url }}">مشاهدهٔ سایت {% include "newsroom/admin/icon.html" with name="arrow-external" %}</a>
+  {% endif %}
+</header>
+{% else %}
+<header id="header" class="workspace-topbar workspace-topbar-public">
+  {% include "newsroom/admin/brand.html" %}
+  {% if site_url %}
+    <a class="admin-button button-quiet" href="{{ site_url }}">مشاهدهٔ سایت {% include "newsroom/admin/icon.html" with name="arrow-external" %}</a>
+  {% endif %}
+</header>
+{% endif %}
 {% endblock %}

@@ -1,24 +1,69 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.html import format_html
 
+from .admin_site import PUBLICATION_STATES, with_publication_state
 from .models import Category, Post, Profile, ResumeEntry
 
-admin.site.site_header = "مدیریت وبلاگ سپهر"
-admin.site.site_title = "مدیریت وبلاگ"
-admin.site.index_title = "محتوای وب‌سایت"
+
+class PublicationFilter(admin.SimpleListFilter):
+    title = "وضعیت انتشار"
+    parameter_name = "publication"
+
+    def lookups(self, request, model_admin):
+        return [(state, label) for state, (label, _) in PUBLICATION_STATES.items()]
+
+    def queryset(self, request, queryset):
+        if self.value() in PUBLICATION_STATES:
+            return queryset.filter(publication_state=self.value())
+        return queryset
 
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "status", "published_at", "updated_at")
-    list_filter = ("status", "category", "published_at")
+    change_list_template = "newsroom/admin/post_list.html"
+    change_form_template = "newsroom/admin/post_form.html"
+    list_display = ("title", "category", "publication_badge", "publication_date", "last_update")
+    list_filter = (PublicationFilter, "category", "published_at")
     list_select_related = ("category",)
+    ordering = ("-updated_at", "-id")
     search_fields = ("title", "excerpt", "body")
     prepopulated_fields = {"slug": ("title",)}
-    autocomplete_fields = ("category",)
+    list_per_page = 20
+    show_facets = admin.ShowFacets.NEVER
     fieldsets = (
-        ("نوشته", {"fields": ("title", "slug", "excerpt", "body", "category", "cover")}),
-        ("انتشار", {"fields": ("status", "published_at")}),
+        ("متن نوشته", {"fields": ("title", "slug", "excerpt", "body")}),
+        ("تنظیمات انتشار", {"fields": ("category", "cover", "status", "published_at")}),
     )
+
+    def get_queryset(self, request):
+        return with_publication_state(super().get_queryset(request), timezone.now())
+
+    @admin.display(description="وضعیت", ordering="publication_state")
+    def publication_badge(self, obj):
+        label, _ = PUBLICATION_STATES[obj.publication_state]
+        return format_html('<span class="publication-badge {}">{}</span>', obj.publication_state, label)
+
+    @admin.display(description="زمان انتشار", ordering="published_at", empty_value="—")
+    def publication_date(self, obj):
+        if obj.publication_state != "draft":
+            return self.date_markup(obj.published_at)
+        return None
+
+    @admin.display(description="آخرین ویرایش", ordering="updated_at")
+    def last_update(self, obj):
+        return self.date_markup(obj.updated_at)
+
+    @staticmethod
+    def date_markup(value):
+        value = timezone.localtime(value)
+        return format_html('<time datetime="{}" data-persian-date>{}</time>', value.isoformat(), value.strftime("%Y/%m/%d"))
+
+    def view_on_site(self, obj):
+        if obj.publication_state == "published":
+            return reverse("blog_post", args=(obj.slug,))
+        return None
 
 
 @admin.register(Category)
