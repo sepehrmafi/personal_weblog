@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpLeft, Atom, BookOpen, BriefcaseBusiness,
   CalendarDays, CodeXml, Download, GitBranch, GraduationCap, Languages, Layers3, Link2,
-  Mail, MapPin, Search, Sparkle, Terminal, Timer,
+  Mail, MapPin, Search, Terminal, Timer,
 } from 'lucide-react'
 import {
   Link, NavLink, Route, Routes, useLocation, useParams, useSearchParams,
@@ -77,12 +77,7 @@ function Layout({ profile, children }) {
 function Portrait({ name }) {
   return (
     <div className="portrait-stage">
-      <div className="portrait-grid" aria-hidden="true" />
-      <div className="orbit orbit-outer" aria-hidden="true" />
-      <div className="orbit orbit-inner" aria-hidden="true" />
-      <span className="orbit-dot orbit-dot-first" aria-hidden="true" />
-      <span className="orbit-dot orbit-dot-second" aria-hidden="true" />
-      <Sparkle className="portrait-star" size={24} strokeWidth={1.25} aria-hidden="true" />
+      <div className="portrait-glass" aria-hidden="true" />
       <div className="portrait-frame">
         <img src={portrait} alt={name} width="760" height="876" fetchPriority="high" />
       </div>
@@ -99,8 +94,6 @@ function Cover({ kind, label, large = false }) {
       <span className="cover-disc" />
       <span className="cover-disc cover-disc-outer" />
       <span className="cover-symbol"><Icon size={large ? 74 : 44} strokeWidth={1.35} /></span>
-      <span className="cover-corner" />
-      <span className="cover-pixels"><i /><i /><i /></span>
     </div>
   )
 }
@@ -151,7 +144,7 @@ function Home({ profile }) {
       <section className="hero">
         <div className="wrap hero-inner">
           <div className="hero-copy">
-            <p className="role"><span />{profile?.role || 'توسعه‌دهندهٔ نرم‌افزار'}</p>
+            <p className="role"><span aria-hidden="true" />{profile?.role || 'توسعه‌دهندهٔ نرم‌افزار'}</p>
             <h1>{name}<span>.</span></h1>
             <p className="hero-intro">
               {profile?.intro || 'اینجا دربارهٔ مهندسی نرم‌افزار، توسعهٔ وب و درس‌هایی که از ساختن می‌گیرم می‌نویسم.'}
@@ -174,10 +167,7 @@ function Home({ profile }) {
       <section className="latest" id="latest">
         <div className="wrap">
           <div className="section-head">
-            <div>
-              <p className="section-label"><BookOpen size={15} /> وبلاگ</p>
-              <h2>تازه‌ترین نوشته‌ها<span>.</span></h2>
-            </div>
+            <h2>تازه‌ترین نوشته‌ها<span>.</span></h2>
             <Link className="button button-outline" to="/blog/">همهٔ نوشته‌ها <ArrowLeft size={17} /></Link>
           </div>
           <PostList posts={data?.posts} loading={loading} error={error} />

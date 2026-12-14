@@ -46,23 +46,30 @@ class Command(BaseCommand):
         }
         (output / "content.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
-        # GitHub serves project sites under /personal_weblog/. The custom domain uses /.
-        base = """<script id="pages-base">
+        html = index.read_text(encoding="utf-8")
+        if '<base id="pages-base"' in html:
+            html = html.replace('\n    <base id="pages-base" href="./">', "", 1)
+
+        # Known routes have a relative base so CSS and scripts load without running JavaScript first.
+        routes = [Path(), Path("resume"), Path("blog")]
+        routes.extend(Path("blog") / article["slug"] for article in articles)
+        for route in routes:
+            directory = output / route
+            directory.mkdir(parents=True, exist_ok=True)
+            depth = "../" * len(route.parts) or "./"
+            base = f'<base id="pages-base" href="{depth}">'
+            page = html.replace("<head>", f"<head>\n    {base}", 1)
+            (directory / "index.html").write_text(page, encoding="utf-8")
+
+        # For unknown routes, the depth is arbitrary and the browser determines the site root.
+        fallback_base = """<script>
       const projectRoot = '/personal_weblog/';
       const base = document.createElement('base');
       base.href = location.pathname.startsWith(projectRoot) ? projectRoot : '/';
       document.currentScript.before(base);
     </script>"""
-        html = index.read_text(encoding="utf-8")
-        if 'id="pages-base"' not in html:
-            html = html.replace("<head>", f"<head>\n    {base}", 1)
-            index.write_text(html, encoding="utf-8")
-        (output / "404.html").write_text(html, encoding="utf-8")
+        fallback = html.replace("<head>", f"<head>\n    {fallback_base}", 1)
+        (output / "404.html").write_text(fallback, encoding="utf-8")
         (output / ".nojekyll").touch()
-
-        for route in ["resume", "blog", *(f"blog/{article['slug']}" for article in articles)]:
-            directory = output / route
-            directory.mkdir(parents=True, exist_ok=True)
-            (directory / "index.html").write_text(html, encoding="utf-8")
 
         self.stdout.write(self.style.SUCCESS(f"Exported résumé and {len(articles)} published posts."))
