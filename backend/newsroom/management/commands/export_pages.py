@@ -5,8 +5,8 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.core.validators import validate_unicode_slug
 
-from newsroom.models import Category, Post, Profile
-from newsroom.views import category_data, post_data, profile_data
+from newsroom.models import Post, Profile
+from newsroom.views import category_data, post_data, profile_data, visible_categories
 
 
 class Command(BaseCommand):
@@ -25,41 +25,53 @@ class Command(BaseCommand):
         if record is None:
             raise CommandError("Set up the résumé profile before exporting.")
 
-        profile = profile_data(record)
-        if not include_email:
-            profile["email"] = ""
+        articles_by_language = {}
+        for language, filename in (("fa", "content.json"), ("en", "content-en.json")):
+            profile = profile_data(record, language)
+            if not include_email:
+                profile["email"] = ""
 
-        posts = Post.objects.published()
-        categories = Category.objects.filter(posts__in=posts).distinct()
-        articles = []
-        for post in posts.select_related("category"):
-            try:
-                validate_unicode_slug(post.slug)
-            except ValidationError as exc:
-                raise CommandError(f"Invalid slug on published post {post.pk}.") from exc
-            articles.append({**post_data(post), "body": post.body})
+            posts = Post.objects.published_in(language)
+            articles = []
+            for post in posts.select_related("category"):
+                try:
+                    validate_unicode_slug(post.slug)
+                except ValidationError as exc:
+                    raise CommandError(f"Invalid slug on published post {post.pk}.") from exc
+                articles.append(post_data(post, language, include_body=True))
 
-        data = {
-            "profile": profile,
-            "categories": [category_data(category) for category in categories],
-            "posts": articles,
-        }
-        (output / "content.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            data = {
+                "profile": profile,
+                "categories": [category_data(category, language) for category in visible_categories(posts)],
+                "posts": articles,
+            }
+            (output / filename).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            articles_by_language[language] = articles
 
         html = index.read_text(encoding="utf-8")
         if '<base id="pages-base"' in html:
             html = html.replace('\n    <base id="pages-base" href="./">', "", 1)
 
         # Known routes have a relative base so CSS and scripts load without running JavaScript first.
-        routes = [Path(), Path("resume"), Path("blog")]
-        routes.extend(Path("blog") / article["slug"] for article in articles)
-        for route in routes:
-            directory = output / route
-            directory.mkdir(parents=True, exist_ok=True)
-            depth = "../" * len(route.parts) or "./"
-            base = f'<base id="pages-base" href="{depth}">'
-            page = html.replace("<head>", f"<head>\n    {base}", 1)
-            (directory / "index.html").write_text(page, encoding="utf-8")
+        for language, articles in articles_by_language.items():
+            prefix = Path("en") if language == "en" else Path()
+            routes = [prefix, prefix / "resume", prefix / "blog"]
+            routes.extend(prefix / "blog" / article["slug"] for article in articles)
+            template = html
+            if language == "en":
+                template = html.replace('<html lang="fa" dir="rtl">', '<html lang="en" dir="ltr">', 1)
+                template = template.replace("سپهر مافی بردبار | وبلاگ و رزومه", "Sepehr Mafi Bordbar | Blog &amp; Résumé")
+                template = template.replace(
+                    "رزومه و نوشته‌های سپهر مافی بردبار، توسعه‌دهندهٔ بک‌اند با تمرکز بر Python، Django، طراحی API و Docker.",
+                    "Sepehr Mafi Bordbar, a backend developer writing about Python, Django, API design and Docker.",
+                ).replace("برای دیدن وبلاگ، جاوااسکریپت را فعال کنید.", "Please enable JavaScript to view the blog.")
+            for route in routes:
+                directory = output / route
+                directory.mkdir(parents=True, exist_ok=True)
+                depth = "../" * len(route.parts) or "./"
+                base = f'<base id="pages-base" href="{depth}">'
+                page = template.replace("<head>", f"<head>\n    {base}", 1)
+                (directory / "index.html").write_text(page, encoding="utf-8")
 
         # For unknown routes, the depth is arbitrary and the browser determines the site root.
         fallback_base = """<script>
@@ -72,4 +84,5 @@ class Command(BaseCommand):
         (output / "404.html").write_text(fallback, encoding="utf-8")
         (output / ".nojekyll").touch()
 
-        self.stdout.write(self.style.SUCCESS(f"Exported résumé and {len(articles)} published posts."))
+        counts = ", ".join(f"{language}: {len(posts)}" for language, posts in articles_by_language.items())
+        self.stdout.write(self.style.SUCCESS(f"Exported résumé and published posts ({counts})."))

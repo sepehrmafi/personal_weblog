@@ -13,4 +13,8 @@ urlpatterns = [
     path("blog/", views.site),
     path("blog/<str:slug>/", views.site, name="blog_post"),
     path("resume/", views.site),
+    path("en/", views.site, {"language": "en"}),
+    path("en/blog/", views.site, {"language": "en"}),
+    path("en/blog/<str:slug>/", views.site, {"language": "en"}),
+    path("en/resume/", views.site, {"language": "en"}),
 ]

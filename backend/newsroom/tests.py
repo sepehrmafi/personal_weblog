@@ -48,6 +48,34 @@ class PublicContentTests(TestCase):
         self.create_post("draft", Post.Status.DRAFT)
         self.assertNotIn(self.category.slug, {row["slug"] for row in self.client.get("/api/categories/").json()})
 
+    def test_english_lists_only_complete_published_translations(self):
+        self.category.name_en = "Bilingual tests"
+        self.category.save(update_fields=["name_en"])
+        translated = self.create_post("translated")
+        draft = self.create_post("translated-draft", Post.Status.DRAFT)
+        scheduled = self.create_post("translated-scheduled", published_at=self.now + timedelta(days=1))
+        partial = self.create_post("partial")
+        Post.objects.filter(pk__in=[translated.pk, draft.pk, scheduled.pk]).update(
+            title_en="English title", excerpt_en="English summary", body_en="English Markdown",
+        )
+        Post.objects.filter(pk=partial.pk).update(title_en="Incomplete translation")
+
+        response = self.client.get("/api/posts/", {"lang": "en", "category": self.category.slug, "q": "Markdown"})
+        posts = response.json()["posts"]
+        self.assertEqual([post["slug"] for post in posts], ["translated"])
+        self.assertEqual(posts[0]["category"]["name"], "Bilingual tests")
+        self.assertEqual(self.client.get("/api/posts/translated/?lang=en").json()["body"], "English Markdown")
+        self.assertEqual(self.client.get("/api/posts/translated/").json()["body"], "متن کامل آزمایشی")
+        for post in (draft, scheduled, partial):
+            with self.subTest(slug=post.slug):
+                self.assertEqual(self.client.get(f"/api/posts/{post.slug}/?lang=en").status_code, 404)
+
+    def test_english_resume_uses_translated_profile_and_projects(self):
+        profile = self.client.get("/api/profile/?lang=en").json()
+        self.assertEqual(profile["name"], "Sepehr Mafi Bordbar")
+        self.assertEqual(profile["experience"][0]["title"], "Backend Developer")
+        self.assertEqual(profile["projects"][0]["title"], "Eryx")
+
     def test_seeded_resume_and_admin_login(self):
         self.assertTrue(self.client.get("/api/profile/").json()["projects"])
         response = self.client.get("/admin/newsroom/post/")

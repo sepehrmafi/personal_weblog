@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { english, language, locale } from './locale'
 
 let contentRequest
 
 function getPublishedContent() {
   if (!contentRequest) {
-    contentRequest = fetch(new URL('content.json', document.baseURI))
+    contentRequest = fetch(new URL(english ? 'content-en.json' : 'content.json', document.baseURI))
       .then(response => {
         if (!response.ok) throw new Error('Could not load published content')
         return response.json()
@@ -42,7 +43,9 @@ async function loadPublished(url) {
 async function loadApi(url, signal) {
   if (import.meta.env.MODE === 'pages') return loadPublished(url)
 
-  const response = await fetch(url, { signal })
+  const endpoint = new URL(url, document.baseURI)
+  endpoint.searchParams.set('lang', language)
+  const response = await fetch(endpoint, { signal })
   if (!response.ok) return { data: null, error: response.status }
   return { data: await response.json(), error: null }
 }
@@ -71,8 +74,8 @@ export function useApi(url) {
   return { ...result, loading: false }
 }
 
-const numberFormatter = new Intl.NumberFormat('fa-IR')
-const dateFormatter = new Intl.DateTimeFormat('fa-IR', {
+const numberFormatter = new Intl.NumberFormat(locale)
+const dateFormatter = new Intl.DateTimeFormat(locale, {
   dateStyle: 'long',
   timeZone: 'Asia/Tehran',
 })

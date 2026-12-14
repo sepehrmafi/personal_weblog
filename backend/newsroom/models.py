@@ -9,6 +9,7 @@ class Category(models.Model):
     name = models.CharField("نام", max_length=60)
     slug = models.SlugField("نامک", max_length=60, unique=True, allow_unicode=True)
     cover_label = models.CharField("عنوان روی جلد", max_length=36, blank=True)
+    name_en = models.CharField("نام انگلیسی", max_length=60, blank=True)
 
     class Meta:
         ordering = ("name",)
@@ -22,6 +23,12 @@ class Category(models.Model):
 class PostQuerySet(models.QuerySet):
     def published(self):
         return self.filter(status=Post.Status.PUBLISHED, published_at__lte=timezone.now())
+
+    def published_in(self, language):
+        posts = self.published()
+        if language == "en":
+            posts = posts.filter(~models.Q(title_en=""), ~models.Q(excerpt_en=""), ~models.Q(body_en=""))
+        return posts
 
 
 class Post(models.Model):
@@ -38,6 +45,9 @@ class Post(models.Model):
     slug = models.SlugField("نامک", max_length=160, unique=True, allow_unicode=True)
     excerpt = models.CharField("خلاصه", max_length=300)
     body = models.TextField("متن نوشته", help_text="قالب Markdown پشتیبانی می‌شود.")
+    title_en = models.CharField("عنوان انگلیسی", max_length=180, blank=True)
+    excerpt_en = models.CharField("خلاصهٔ انگلیسی", max_length=300, blank=True)
+    body_en = models.TextField("متن انگلیسی", blank=True, help_text="وقتی هر سه فیلد انگلیسی کامل باشند، ترجمه با نوشته منتشر می‌شود.")
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, related_name="posts", verbose_name="دسته‌بندی",
     )
@@ -80,6 +90,12 @@ class Profile(models.Model):
     email = models.EmailField("ایمیل عمومی", blank=True)
     github_url = models.URLField("نشانی گیت‌هاب", blank=True, validators=[web_url])
     linkedin_url = models.URLField("نشانی لینکدین", blank=True, validators=[web_url])
+    name_en = models.CharField("نام انگلیسی", max_length=90, blank=True)
+    role_en = models.CharField("عنوان شغلی انگلیسی", max_length=120, blank=True)
+    intro_en = models.CharField("معرفی انگلیسی", max_length=280, blank=True)
+    bio_en = models.TextField("متن انگلیسی رزومه", blank=True)
+    location_en = models.CharField("موقعیت به انگلیسی", max_length=120, blank=True)
+    languages_en = models.TextField("زبان‌ها به انگلیسی", blank=True)
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(id=1), name="single_profile")]
@@ -104,6 +120,10 @@ class ResumeEntry(models.Model):
     description = models.TextField("توضیحات", blank=True)
     url = models.URLField("نشانی", blank=True, validators=[web_url])
     position = models.PositiveIntegerField("ترتیب نمایش", default=0)
+    title_en = models.CharField("عنوان انگلیسی", max_length=160, blank=True)
+    organization_en = models.CharField("نام انگلیسی سازمان", max_length=140, blank=True)
+    period_en = models.CharField("بازهٔ زمانی به انگلیسی", max_length=80, blank=True)
+    description_en = models.TextField("توضیحات انگلیسی", blank=True)
 
     class Meta:
         ordering = ("position", "id")

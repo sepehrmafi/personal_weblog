@@ -28,12 +28,13 @@ class PostAdmin(admin.ModelAdmin):
     list_filter = (PublicationFilter, "category", "published_at")
     list_select_related = ("category",)
     ordering = ("-updated_at", "-id")
-    search_fields = ("title", "excerpt", "body")
+    search_fields = ("title", "excerpt", "body", "title_en", "excerpt_en", "body_en")
     prepopulated_fields = {"slug": ("title",)}
     list_per_page = 20
     show_facets = admin.ShowFacets.NEVER
     fieldsets = (
         ("متن نوشته", {"fields": ("title", "slug", "excerpt", "body")}),
+        ("ترجمهٔ انگلیسی", {"fields": ("title_en", "excerpt_en", "body_en")}),
         ("تنظیمات انتشار", {"fields": ("category", "cover", "status", "published_at")}),
     )
 
@@ -69,7 +70,7 @@ class PostAdmin(admin.ModelAdmin):
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ("name", "slug", "cover_label")
-    search_fields = ("name", "slug")
+    search_fields = ("name", "name_en", "slug")
     prepopulated_fields = {"slug": ("name",)}
 
 
@@ -82,6 +83,7 @@ class ResumeEntryInline(admin.StackedInline):
 class ProfileAdmin(admin.ModelAdmin):
     fieldsets = (
         ("معرفی", {"fields": ("name", "role", "location", "intro", "bio", "skills", "languages")}),
+        ("نسخهٔ انگلیسی", {"fields": ("name_en", "role_en", "location_en", "intro_en", "bio_en", "languages_en")}),
         ("راه‌های ارتباطی عمومی", {"fields": ("email", "github_url", "linkedin_url")}),
     )
     inlines = [ResumeEntryInline]

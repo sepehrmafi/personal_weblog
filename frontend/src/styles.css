@@ -81,7 +81,8 @@
   align-items: center;
   gap: 16px;
   min-height: 275px;
-  padding: 12px 38px 0 16px;
+  padding-block: 12px 0;
+  padding-inline: 38px 16px;
   border-radius: 28px;
   overflow: hidden;
 }

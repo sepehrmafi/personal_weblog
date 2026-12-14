@@ -529,3 +529,9 @@
   .stat-arrow { display: none; }
   .recent-table tr > :last-child { display: none; }
 }
+
+.form-row input[name$="_en"],
+.form-row textarea[name$="_en"] {
+  direction: ltr;
+  text-align: left;
+}
