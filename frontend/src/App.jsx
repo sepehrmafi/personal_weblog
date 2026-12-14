@@ -10,7 +10,7 @@ import {
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { formatDate, formatNumber, useApi } from './api'
-import { copy, english, locale, siteBase } from './locale'
+import { copy, english, locale, routePrefix, siteBase } from './locale'
 
 const portrait = `${import.meta.env.BASE_URL}images/sepehr.webp`
 const defaultName = copy.name
@@ -45,8 +45,8 @@ function Brand({ name }) {
 function Layout({ profile, children }) {
   const { pathname, search, hash } = useLocation()
   const base = siteBase.replace(/\/$/, '')
-  const currentPrefix = english ? '/en' : ''
-  const alternatePrefix = english ? '' : '/en'
+  const currentPrefix = routePrefix ? `/${routePrefix}` : ''
+  const alternatePrefix = english ? '/fa' : ''
   const skipHref = `${base}${currentPrefix}${pathname}${search}#main`
   const languageHref = `${base}${alternatePrefix}${pathname}${search}${hash}`
   const name = profile?.name || defaultName
@@ -166,7 +166,7 @@ function Home({ profile }) {
                 {featuredSkills.map(skill => <li key={skill} dir="auto">{skill}</li>)}
               </ul>
             )}
-            <a className="scroll-link" href={`${siteBase}${english ? 'en/' : ''}#latest`}><ArrowDown size={16} /> {copy.latest}</a>
+            <a className="scroll-link" href={`${siteBase}${routePrefix ? `${routePrefix}/` : ''}#latest`}><ArrowDown size={16} /> {copy.latest}</a>
           </div>
           <Portrait name={name} />
         </div>

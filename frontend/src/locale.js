@@ -1,5 +1,7 @@
 export const siteBase = import.meta.env.MODE === 'pages' ? new URL(document.baseURI).pathname : '/'
-export const language = /^(en)(\/|$)/.test(window.location.pathname.slice(siteBase.length)) ? 'en' : 'fa'
+const section = window.location.pathname.slice(siteBase.length).split('/')[0]
+export const routePrefix = section === 'fa' || section === 'en' ? section : ''
+export const language = routePrefix === 'fa' ? 'fa' : 'en'
 export const english = language === 'en'
 export const locale = english ? 'en-GB' : 'fa-IR'
 
@@ -56,10 +58,10 @@ const messages = {
     name: 'Sepehr Mafi Bordbar',
     defaultRole: 'Software Developer',
     defaultIntro: 'I write about software engineering, web development, and what I learn from building things.',
-    siteTitle: 'Blog & Résumé',
+    siteTitle: 'Blog & Resume',
     home: 'Home',
     blog: 'Blog',
-    resume: 'Résumé',
+    resume: 'Resume',
     mainNavigation: 'Main navigation',
     footerNavigation: 'Footer links',
     skip: 'Skip to content',
@@ -70,7 +72,7 @@ const messages = {
     allPosts: 'All posts',
     technologies: 'Core technologies',
     featuredProjects: 'Selected projects',
-    viewResume: 'View résumé',
+    viewResume: 'View resume',
     techNotes: 'Technical notes',
     archiveIntro: 'Notes on backend development, API design, databases, and running services.',
     categories: 'Categories',
@@ -90,8 +92,8 @@ const messages = {
     projects: 'Project contributions',
     education: 'Education',
     print: 'Print / save as PDF',
-    loadingResume: 'Loading résumé…',
-    resumeError: 'Could not load the résumé. Reload the page to try again.',
+    loadingResume: 'Loading resume…',
+    resumeError: 'Could not load the resume. Reload the page to try again.',
     email: 'Email',
     github: 'GitHub',
     linkedin: 'LinkedIn',

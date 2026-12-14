@@ -54,17 +54,17 @@ class Command(BaseCommand):
 
         # Known routes have a relative base so CSS and scripts load without running JavaScript first.
         for language, articles in articles_by_language.items():
-            prefix = Path("en") if language == "en" else Path()
-            routes = [prefix, prefix / "resume", prefix / "blog"]
-            routes.extend(prefix / "blog" / article["slug"] for article in articles)
+            prefixes = (Path(), Path("en")) if language == "en" else (Path("fa"),)
+            pages = [Path(), Path("resume"), Path("blog"), *(Path("blog") / article["slug"] for article in articles)]
+            routes = [prefix / page for prefix in prefixes for page in pages]
             template = html
-            if language == "en":
-                template = html.replace('<html lang="fa" dir="rtl">', '<html lang="en" dir="ltr">', 1)
-                template = template.replace("سپهر مافی بردبار | وبلاگ و رزومه", "Sepehr Mafi Bordbar | Blog &amp; Résumé")
+            if language == "fa":
+                template = html.replace('<html lang="en" dir="ltr">', '<html lang="fa" dir="rtl">', 1)
+                template = template.replace("Sepehr Mafi Bordbar | Blog &amp; Resume", "سپهر مافی بردبار | وبلاگ و رزومه")
                 template = template.replace(
-                    "رزومه و نوشته‌های سپهر مافی بردبار، توسعه‌دهندهٔ بک‌اند با تمرکز بر Python، Django، طراحی API و Docker.",
                     "Sepehr Mafi Bordbar, a backend developer writing about Python, Django, API design and Docker.",
-                ).replace("برای دیدن وبلاگ، جاوااسکریپت را فعال کنید.", "Please enable JavaScript to view the blog.")
+                    "رزومه و نوشته‌های سپهر مافی بردبار، توسعه‌دهندهٔ بک‌اند با تمرکز بر Python، Django، طراحی API و Docker.",
+                ).replace("Please enable JavaScript to view the blog.", "برای دیدن وبلاگ، جاوااسکریپت را فعال کنید.")
             for route in routes:
                 directory = output / route
                 directory.mkdir(parents=True, exist_ok=True)

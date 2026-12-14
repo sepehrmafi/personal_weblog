@@ -4,10 +4,10 @@ import { BrowserRouter } from 'react-router-dom'
 import '@fontsource-variable/vazirmatn'
 import '@fontsource-variable/jetbrains-mono'
 import App from './App'
-import { english, language, siteBase } from './locale'
+import { english, language, routePrefix, siteBase } from './locale'
 import './styles.css'
 
-const basename = english ? `${siteBase}en` : siteBase
+const basename = `${siteBase}${routePrefix}`
 
 document.documentElement.lang = language
 document.documentElement.dir = english ? 'ltr' : 'rtl'

@@ -121,7 +121,7 @@ def profile(request):
 
 
 @require_safe
-def site(request, slug=None, language="fa"):
+def site(request, slug=None, language="en"):
     try:
         frontend = (settings.FRONTEND_DIST / "index.html").open("rb")
     except FileNotFoundError:
