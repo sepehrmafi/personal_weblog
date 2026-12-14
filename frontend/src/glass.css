@@ -33,20 +33,22 @@ svg { flex-shrink: 0; vertical-align: middle; }
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(ellipse at 6% 780px, #244439 0%, transparent 35%),
-    radial-gradient(ellipse at 98% 1170px, #224233 0%, transparent 35%), var(--bg);
+  background:
+    radial-gradient(ellipse 52rem 32rem at 12% 11rem, #1c4642 0%, transparent 74%),
+    radial-gradient(ellipse 42rem 30rem at 103% 26rem, #20394a 0%, transparent 76%),
+    #091412;
 }
 #root::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
-  height: min(850px, 105vh);
+  height: min(940px, 120vh);
   background:
-    linear-gradient(180deg, transparent 46%, #09171345 72%),
-    linear-gradient(90deg, #0c20142c, #0818124d),
-    url('/images/emerald-ravine.webp') left 39% / cover no-repeat;
-  mask-image: linear-gradient(black 60%, transparent 100%);
+    linear-gradient(#bddbd10b 1px, transparent 1px),
+    linear-gradient(90deg, #bddbd10b 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(black 18%, transparent 100%);
   pointer-events: none;
 }
 
