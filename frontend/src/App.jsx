@@ -153,7 +153,7 @@ function Home({ profile }) {
         <div className="wrap hero-inner">
           <div className="hero-copy">
             <p className="role"><span aria-hidden="true" />{profile?.role || copy.defaultRole}</p>
-            <h1>{name}<span>.</span></h1>
+            <h1>{name}</h1>
             <p className="hero-intro">
               {profile?.intro || copy.defaultIntro}
             </p>

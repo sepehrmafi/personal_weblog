@@ -183,7 +183,7 @@ svg { flex-shrink: 0; vertical-align: middle; }
 }
 .role > span { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px #c4f4a127, 0 0 15px #c4f4a194; }
 .hero h1 { font-size: clamp(42px, 6.15vw, 86px); font-weight: 850; line-height: 1.16; letter-spacing: -.039em; text-wrap: balance; overflow-wrap: anywhere; }
-.hero h1 span, .section-head h2 span, .page-head h1 span { color: var(--green); }
+.section-head h2 span, .page-head h1 span { color: var(--green); }
 .hero-intro { max-width: 430px; margin-top: 20px; color: var(--muted); font-size: clamp(15px, 1.3vw, 17px); line-height: 1.95; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .hero-actions .button-primary svg:last-child { margin-inline-start: 5px; }
